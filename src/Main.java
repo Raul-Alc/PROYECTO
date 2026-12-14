@@ -485,16 +485,101 @@ String RST = "\u001B[0m";   // RESET
         void donarAltaProducte(String nom) { avis("Pendent de la Tasca 6."); }
 
 // ----------------------------------------------------------------------------
-// 3. MÒDUL DE VENDES (A implementar en l'Etapa 3 - Tasques 9 a 12)
+// 3. MÒDUL DE VENDES
 // ----------------------------------------------------------------------------
 
         void menuVendes() {
-            avis("Mòdul de Vendes i Facturació pendent d'implementar (Etapa 3 · Tasques 9 a 12).");
+            while (true) {
+                capcalera(GRN, "💳  MÒDUL DE VENDES I FACTURACIÓ");
+                mostrarEstadistiquesVendes();
+
+                titol("HISTORIAL DE VENDES");
+                llistarVendes(-1, -1, "");
+                nota("Total de vendes registrades: " + vendaCount + " / " + maxVendes);
+
+                opcio("Tria una acció [B: Cercar, R: Registrar nova comanda, INTRO: Tornar]");
+                String accio = scanner.nextLine().trim().toUpperCase();
+                switch (accio) {
+                    case "B" -> cercarVendes();
+                    case "R" -> registrarVenda();
+                    case "" -> { return; }
+                    default -> avis("Acció no reconeguda. Tornant al mòdul de vendes.");
+                }
+            }
         }
 
-        void llistarVendes(int clientId, int producteId, String filtre) {
-            nota("(Llistat d'historial de vendes disponible a partir de l'Etapa 3)");
+        // Targetes amb els KPI: total facturat, mitjana, venda màxima i venda mínima
+        void mostrarEstadistiquesVendes() {
+            double total = 0;
+            double maxim = 0;
+            double minim = 0;
+
+            if (vendaCount > 0) {
+                maxim = vendaTotals[0];
+                minim = vendaTotals[0];
+                for (int i = 0; i < vendaCount; i++) {
+                    total += vendaTotals[i];
+                    maxim = Math.max(maxim, vendaTotals[i]);
+                    minim = Math.min(minim, vendaTotals[i]);
+                }
+            }
+            double mitjana = vendaCount > 0 ? total / vendaCount : 0;
+
+            mostrarTargetes(
+                    new String[]{"💰 TOTAL FACTURAT", "📊 MITJANA/VENDA", "🔺 VENDA MÀXIMA", "🔻 VENDA MÍNIMA"},
+                    new String[]{
+                            "%.2f €".formatted(total),
+                            "%.2f €".formatted(mitjana),
+                            "%.2f €".formatted(maxim),
+                            "%.2f €".formatted(minim)
+                    });
         }
+
+        // Mostra les vendes filtrades. clientId o producteId = -1 significa "tots".
+// 'filtre' cerca text en l'ID, la data, el client o l'article ("" = sense filtre)
+        void llistarVendes(int clientId, int producteId, String filtre) {
+            String[][] files = new String[vendaCount][];
+            int n = 0;
+            for (int i = 0; i < vendaCount; i++) {
+                if (clientId != -1 && vendaClientIds[i] != clientId) continue;
+                if (producteId != -1 && vendaProducteIds[i] != producteId) continue;
+
+                int idxClient = cercarIndexClientPerId(vendaClientIds[i]);
+                int idxProducte = cercarIndexProductePerId(vendaProducteIds[i]);
+                String nomClient = idxClient == -1 ? "(desconegut)" : clientNoms[idxClient];
+                String nomProducte = idxProducte == -1 ? "(desconegut)" : producteNoms[idxProducte];
+
+                String text = "#" + vendaIds[i] + " " + vendaDates[i] + " " + nomClient + " " + nomProducte;
+                if (text.toLowerCase().contains(filtre.toLowerCase())) {
+                    files[n] = new String[]{
+                            "#" + vendaIds[i],
+                            vendaDates[i],
+                            nomClient,
+                            nomProducte,
+                            vendaQuantitats[i] + " un.",
+                            "%.2f €".formatted(vendaTotals[i])
+                    };
+                    n++;
+                }
+            }
+            mostrarTaula(new String[]{"ID", "DATA", "CLIENT", "ARTICLE", "QUANT.", "TOTAL"},
+                    new int[]{8, 13, 18, 24, 9, 13}, files, n);
+        }
+
+        // Cerca interactiva dins de l'historial de vendes
+        void cercarVendes() {
+            pregunta("Text a cercar (ID, data, client o article)");
+            String filtre = scanner.nextLine().trim();
+            if (filtre.isEmpty()) {
+                avis("No s'ha introduït cap text de cerca.");
+                return;
+            }
+            titol("RESULTATS DE LA CERCA '" + filtre + "'");
+            llistarVendes(-1, -1, filtre);
+        }
+
+        // Mètode provisional que completarà la Tasca 10:
+        void registrarVenda() { avis("Pendent de la Tasca 10."); }
 
 // ----------------------------------------------------------------------------
 // CERCA D'ELEMENTS PER IDENTIFICADOR (retornen la posició o -1 si no existeix)
