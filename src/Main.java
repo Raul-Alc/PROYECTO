@@ -398,12 +398,91 @@ String RST = "\u001B[0m";   // RESET
         }
 
 // ----------------------------------------------------------------------------
-// 2. MÒDUL DE PRODUCTES I ESTOC (A implementar en l'Etapa 2 - Tasques 5 i 6)
+// 2. MÒDUL DE PRODUCTES I ESTOC
 // ----------------------------------------------------------------------------
 
         void menuProductes() {
-            avis("Mòdul de Productes i Estoc pendent d'implementar (Etapa 2 · Tasques 5 i 6).");
+            while (true) {
+                capcalera(GRN, "📦  MÒDUL DE PRODUCTES I CONTROL D'ESTOC");
+                llistarProductes("");
+                nota("Total d'articles al catàleg: " + producteCount + " / " + maxProductes);
+
+                opcio("Cercar article per ID, nom o categoria (INTRO per a tornar)");
+                String entrada = scanner.nextLine().trim();
+                if (entrada.isEmpty()) return;
+
+                // Coincidència exacta pel nom o per l'identificador (1, 01 o #1)
+                int idx = -1;
+                for (int i = 0; i < producteCount && idx == -1; i++) {
+                    if (entrada.equalsIgnoreCase(producteNoms[i]) || entrada.equals("" + producteIds[i])
+                            || entrada.equals("#" + producteIds[i]) || entrada.equals("%02d".formatted(producteIds[i]))) {
+                        idx = i;
+                    }
+                }
+
+                if (idx != -1) {
+                    gestionarProducte(idx);
+                } else {
+                    titol("COINCIDÈNCIES PARCIALS AMB '" + entrada + "'");
+                    llistarProductes(entrada);
+                    avis("Cap article coincideix exactament amb '" + entrada + "'.");
+                    pregunta("Vols donar d'alta un nou article amb aquest nom? [s/N]");
+                    String confirmacio = scanner.nextLine().trim().toUpperCase();
+                    if (confirmacio.startsWith("S")) donarAltaProducte(entrada);
+                }
+            }
         }
+
+        // Mostra els productes que contenen el text 'filtre' (ID, nom o categoria). "" = tots
+        void llistarProductes(String filtre) {
+            String[][] files = new String[producteCount][];
+            int n = 0;
+            for (int i = 0; i < producteCount; i++) {
+                String id = "%02d".formatted(producteIds[i]);
+                String text = "#" + producteIds[i] + " " + id + " " + producteNoms[i] + " " + producteCategories[i];
+                if (text.toLowerCase().contains(filtre.toLowerCase())) {
+                    int estoc = producteEstoc[i];
+                    int plens = Math.min(10, estoc / 3);
+                    String colorBarra = estoc == 0 ? RED : estoc <= 10 ? YLW : GRN;
+                    String barra = colorBarra + "[" + "█".repeat(plens) + "░".repeat(10 - plens) + "]" + RST + " %2d un.".formatted(estoc);
+
+                    String disponibilitat = estoc > 10 ? BADGE_EN_ESTOC : estoc > 0 ? BADGE_BAIX : BADGE_ESGOTAT;
+
+                    files[n] = new String[]{id, producteNoms[i], producteCategories[i], "%8.2f €".formatted(productePreus[i]), barra, disponibilitat};
+                    n++;
+                }
+            }
+            mostrarTaula(new String[]{"ID", "NOM PRODUCTE", "CATEGORIA", "PREU UNIT.", "NIVELL D'ESTOC", "DISPONIBILITAT"},
+                    new int[]{4, 25, 14, 12, 21, 16}, files, n);
+        }
+
+        void gestionarProducte(int idx) {
+            titol("FITXA DE L'ARTICLE");
+            dada("ID", "#" + producteIds[idx]);
+            dada("Nom", producteNoms[idx]);
+            dada("Categoria", producteCategories[idx]);
+            dada("Preu", "%.2f €".formatted(productePreus[idx]));
+            dada("Estoc", producteEstoc[idx] + " un.");
+
+            titol("HISTORIAL DE VENDES DE '" + producteNoms[idx].toUpperCase() + "'");
+            llistarVendes(-1, producteIds[idx], "");
+
+            opcio("Tria una acció [M: Modificar dades, R: Reposar estoc, E: Eliminar del catàleg, INTRO: Tornar]");
+            String accio = scanner.nextLine().trim().toUpperCase();
+            switch (accio) {
+                case "M" -> modificarProducte(idx);
+                case "R" -> reposarEstoc(idx);
+                case "E" -> eliminarProducte(idx);
+                case "" -> { }
+                default -> avis("Acció no reconeguda. Tornant al catàleg de productes.");
+            }
+        }
+
+        // Mètodes provisionals que completarà la Tasca 6:
+        void modificarProducte(int idx) { avis("Pendent de la Tasca 6."); }
+        void reposarEstoc(int idx)      { avis("Pendent de la Tasca 6."); }
+        void eliminarProducte(int idx)   { avis("Pendent de la Tasca 6."); }
+        void donarAltaProducte(String nom) { avis("Pendent de la Tasca 6."); }
 
 // ----------------------------------------------------------------------------
 // 3. MÒDUL DE VENDES (A implementar en l'Etapa 3 - Tasques 9 a 12)
