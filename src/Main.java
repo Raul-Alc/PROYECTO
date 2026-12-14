@@ -693,9 +693,61 @@ String RST = "\u001B[0m";   // RESET
             scanner.nextLine();
         }
 
-        // Mètode provisional que substituirà la Tasca 10:
-        void registrarVenda() { }
+        void registrarVenda() {
+            if (vendaCount >= maxVendes) { error("Límit màxim de vendes assolit."); return; }
 
+            try {
+                llistarClients("");
+                pregunta("ID del client comprador");
+                int idClient = Integer.parseInt(scanner.nextLine().trim());
+                int c = cercarIndexClientPerId(idClient);
+                if (c == -1) { error("Client #" + idClient + " inexistent."); return; }
+
+                llistarProductes("");
+                pregunta("ID del producte a comprar");
+                int idProducte = Integer.parseInt(scanner.nextLine().trim());
+                int p = cercarIndexProductePerId(idProducte);
+                if (p == -1) { error("Producte #" + idProducte + " no trobat."); return; }
+
+                pregunta("Unitats a comprar");
+                int quantitat = Integer.parseInt(scanner.nextLine().trim());
+                if (quantitat <= 0) { error("La quantitat ha de ser com a mínim 1 unitat."); return; }
+                if (quantitat > producteEstoc[p]) { error("Estoc insuficient! Només en queden " + producteEstoc[p] + " unitats."); return; }
+
+                producteEstoc[p] -= quantitat;
+                afegirVenda(1001 + vendaCount, clientIds[c], producteIds[p], quantitat, productePreus[p] * quantitat, "2026-10-22");
+                imprimirTiquet(vendaCount - 1, c, p);
+                nota("Estoc restant de '" + producteNoms[p] + "': " + producteEstoc[p] + " unitats.");
+            } catch (NumberFormatException e) {
+                error("Format numèric invàlid.");
+            }
+        }
+
+        // Imprimeix el tiquet de la venda 'v', feta pel client 'c' i del producte 'p' (posicions dins dels vectors)
+        void imprimirTiquet(int v, int c, int p) {
+            String codi = "TIQ-" + vendaIds[v] + "-" + (random.nextInt(9000) + 1000);
+            String vora = "─".repeat(66);
+            // Cada línia: etiqueta a l'esquerra (30 caràcters) i valor alineat a la dreta (32 caràcters)
+            String linia = WHT + BLD + "│  " + RST + CYN + "%-30s" + WHT + BLD + "%32s  │" + RST;
+
+            println();
+            println(WHT + BLD + "╭" + vora + "╮");
+            println("│             🧾  TIQUET DE VENDA - FACTURACIÓ OFICIAL             │");
+            println("│            TECH-SHOP · PLATAFORMA DE COMERÇ ELECTRÒNIC           │");
+            println("├" + vora + "┤" + RST);
+            println(linia.formatted("Identificador de venda:", "#" + vendaIds[v]));
+            println(linia.formatted("Codi de transacció:", codi));
+            println(linia.formatted("Data i hora d'emissió:", vendaDates[v] + " · Sessió activa"));
+            println(linia.formatted("Client comprador:", clientNoms[c] + " (ID #" + clientIds[c] + ")"));
+            println(WHT + BLD + "├" + vora + "┤" + RST);
+            println(linia.formatted("Article adquirit:", producteNoms[p]));
+            println(linia.formatted("Preu unitari:", "%.2f €".formatted(productePreus[p])));
+            println(linia.formatted("Quantitat:", vendaQuantitats[v] + " unitats"));
+            println(WHT + BLD + "├" + vora + "┤" + RST);
+            println(linia.formatted("TOTAL LIQUIDAT (IVA inclòs):", "%.2f €".formatted(vendaTotals[v])));
+            println(WHT + BLD + "╰" + vora + "╯" + RST);
+            println(DIM + "                  Gràcies per la vostra compra!" + RST);
+        }
 // ----------------------------------------------------------------------------
 // CERCA D'ELEMENTS PER IDENTIFICADOR (retornen la posició o -1 si no existeix)
 // ----------------------------------------------------------------------------
