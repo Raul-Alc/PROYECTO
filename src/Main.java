@@ -56,7 +56,7 @@ String RST = "\u001B[0m";   // RESET
         boolean[] clientActius = new boolean[maxClients];
         int clientCount = 0;
 
-        // 2. Productes i estoc
+        // 2. Productes i estoc1
         int maxProductes = 50;
         int[] producteIds = new int[maxProductes];
         String[] producteNoms = new String[maxProductes];
