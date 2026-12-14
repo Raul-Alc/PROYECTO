@@ -61,4 +61,30 @@ Mostra la fitxa detallada de l'article de la posició `idx` i permet actuar sobr
 | INTRO | Tornar al catàleg |
 | Altra | Avís "Acció no reconeguda" i torna al catàleg |
 
-Les accions `M`, `R` i `E` són provisionals i les completarà la Tasca 6.
+
+## Operacions sobre el catàleg (Tasca 6)
+
+### `void modificarProducte(int idx)`
+Modifica les dades de l'article en la posició `idx`. Prémer INTRO manté el valor actual.
+
+- **Nom:** mínim 2 caràcters.
+- **Categoria:** qualsevol text no buit.
+- **Preu:** superior a 0.
+- **Estoc:** igual o superior a 0.
+
+Si un valor no és vàlid, es manté l'anterior. Un format numèric incorrecte en el preu cancel·la també la petició de l'estoc.
+
+### `void reposarEstoc(int idx)`
+Demana una quantitat i la suma a `producteEstoc[idx]`. La quantitat ha de ser un enter superior a 0.
+
+### `void eliminarProducte(int idx)`
+Elimina físicament l'article després de demanar confirmació. Avisa si té vendes registrades, desplaça els productes posteriors cap a l'esquerra en els cinc vectors i decrementa `producteCount`.
+
+### `void donarAltaProducte(String nom)`
+Registra un article nou amb el nom proposat (es pot canviar).
+
+- No permet superar `maxProductes`.
+- El nom ha de tindre almenys 2 caràcters.
+- La categoria per defecte és `General`.
+- El preu ha de ser superior a 0 i l'estoc no pot ser negatiu.
+- L'ID és el màxim existent + 1.
